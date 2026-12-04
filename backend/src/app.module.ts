@@ -10,6 +10,7 @@ import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PartsModule } from './parts/parts.module';
+import { DevicesModule } from './devices/devices.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -47,6 +48,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     AuthModule,
     PartsModule,
+    DevicesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
