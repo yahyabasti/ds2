@@ -11,6 +11,7 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PartsModule } from './parts/parts.module';
 import { DevicesModule } from './devices/devices.module';
+import { InterventionsModule } from './interventions/interventions.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -49,6 +50,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     PartsModule,
     DevicesModule,
+    InterventionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

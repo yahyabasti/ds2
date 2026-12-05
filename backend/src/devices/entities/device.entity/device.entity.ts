@@ -3,7 +3,10 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  OneToMany,
 } from 'typeorm';
+
+import { InterventionEntity } from '../../../interventions/entities/intervention.entity/intervention.entity';
 
 export enum DeviceStatus {
   PENDING = 'PENDING',
@@ -21,28 +24,34 @@ export enum DeviceGrade {
 @Entity('devices')
 export class DeviceEntity {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column({ unique: true })
-  serialNumber: string;
+  serialNumber!: string;
 
   @Column()
-  brand: string;
+  brand!: string;
 
   @Column()
-  model: string;
+  model!: string;
 
   @Column({
     type: 'enum',
     enum: DeviceStatus,
     default: DeviceStatus.PENDING,
   })
-  status: DeviceStatus;
+  status!: DeviceStatus;
 
   @Column({
     type: 'enum',
     enum: DeviceGrade,
     default: DeviceGrade.NONE,
   })
-  grade: DeviceGrade;
+  grade!: DeviceGrade;
+
+  @OneToMany(
+    () => InterventionEntity,
+    (intervention) => intervention.device,
+  )
+  interventions!: InterventionEntity[];
 }

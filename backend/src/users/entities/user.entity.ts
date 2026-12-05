@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+} from 'typeorm';
+
+import { InterventionEntity } from '../../interventions/entities/intervention.entity/intervention.entity';
 
 export enum UserRole {
   ADMIN = 'ADMIN',
@@ -25,4 +33,10 @@ export class UserEntity {
     default: UserRole.TECH,
   })
   role!: UserRole;
+
+  @OneToMany(
+    () => InterventionEntity,
+    (intervention) => intervention.technician,
+  )
+  interventions!: InterventionEntity[];
 }
