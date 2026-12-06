@@ -1,14 +1,12 @@
 # DS2 – Repair and Reconditioning Management API
 
-## 1. Project Description
+## 1. Description du projet
 
-This project is a RESTful Backend API developed as part of the DS2 Mini-Project.
+Ce projet consiste à développer une API REST pour une société spécialisée dans la réparation et le reconditionnement des appareils électroniques.
 
-It is designed for a company specialized in the repair and reconditioning of electronic devices.
+L'application permet aux administrateurs de gérer les utilisateurs et le stock des pièces détachées, tandis que les techniciens peuvent enregistrer des appareils et effectuer des interventions de réparation.
 
-The application provides functionalities for managing users, devices, spare parts, and repair interventions through a secure REST API.
-
-## 2. Technologies Used
+## 2. Technologies utilisées
 
 - Node.js
 - NestJS
@@ -17,161 +15,123 @@ The application provides functionalities for managing users, devices, spare part
 - TypeORM
 - JWT (JSON Web Token)
 - Bcrypt
-- Postman
+- DTOs et Guards
 
-## 3. Project Structure
+## 3. Structure du projet
 
 ```text
 ds2/
-│
 ├── backend/
-│   ├── src/
-│   │   ├── auth/
-│   │   ├── users/
-│   │   ├── devices/
-│   │   ├── parts/
-│   │   └── interventions/
-│   │
-│   ├── .env.example
-│   ├── package.json
-│   └── README.md
-│
+│   └── src/
+│       ├── auth/
+│       ├── users/
+│       ├── parts/
+│       ├── devices/
+│       └── interventions/
 ├── postmantest_capture/
-│
 ├── DB.sql
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-## 4. Main Modules
+## 4. Fonctionnalités
 
-### Authentication Module
-- User registration.
-- User login.
-- Password encryption using Bcrypt.
-- JWT authentication.
-- Role-based access control.
+### Module 1 : Authentification & Users
 
-### Users Module
-- User management.
-- User information management.
-- Role management (ADMIN and TECH).
+- Inscription des utilisateurs.
+- Connexion avec email et mot de passe.
+- Génération d'un token JWT.
+- Hachage des mots de passe avec Bcrypt.
+- Gestion des rôles ADMIN et TECH.
+- Création des comptes administrateurs réservée aux admins.
+- Consultation du profil selon les autorisations.
 
-### Devices Module
-- Create devices.
-- Retrieve devices.
-- Update device information.
-- Delete devices.
-- Manage device status.
+### Module 2 : Gestion du Stock (Parts)
 
-### Spare Parts Module
-- Create spare parts.
-- Retrieve spare parts.
-- Update spare parts.
-- Delete spare parts.
-- Manage spare part stock and prices.
+- Consulter la liste des pièces détachées.
+- Ajouter une nouvelle pièce.
+- Modifier le stock et le prix.
+- Supprimer une pièce.
+- Réserver les opérations de gestion du stock aux administrateurs.
 
-### Interventions Module
-- Create repair interventions.
-- Automatically assign the authenticated technician.
-- Associate interventions with devices and spare parts.
-- Check spare part availability.
-- Automatically decrease spare part stock.
-- Update device status to REPAIRING.
-- Use database transactions to ensure data consistency.
-- Prevent unauthorized users from creating interventions.
+### Module 3 : Gestion des Appareils (Devices)
 
-## 5. Database
+- Enregistrer un nouvel appareil.
+- Consulter la liste des appareils.
+- Supprimer une fiche appareil avec un compte administrateur.
+- Gérer le statut de l'appareil : PENDING, REPAIRING, READY.
+- Gérer le grade de l'appareil : A, B, C, NONE.
 
-The project uses MySQL as its relational database.
+### Module 4 : L'Atelier (Interventions)
 
-Main entities:
-- User
-- Device
-- SparePart
-- Intervention
+- Créer une intervention avec un compte technicien.
+- Associer l'intervention à un appareil.
+- Affecter automatiquement le technicien connecté à l'intervention.
+- Associer les pièces détachées utilisées.
+- Vérifier la disponibilité du stock avant la création.
+- Décrémenter automatiquement le stock après une intervention réussie.
+- Mettre le statut de l'appareil à REPAIRING.
+- Utiliser une transaction pour garantir la cohérence des données.
 
-The database structure and initial SQL script are provided in `DB.sql`.
+## 5. Base de données
 
-## 6. Installation and Configuration
+Le projet utilise MySQL avec TypeORM.
 
-### Step 1: Clone the repository
+Les principales entités sont :
+
+- **User** : email, password, username, role.
+- **SparePart** : name, stock, price.
+- **Device** : serialNumber, brand, model, status, grade.
+- **Intervention** : date, description, device, technician et spare parts.
+
+Le fichier `DB.sql` contient la base de données du projet.
+
+## 6. Installation et exécution
+
+### Cloner le projet
 
 ```bash
 git clone https://github.com/yahyabasti/ds2.git
 cd ds2/backend
 ```
 
-### Step 2: Install dependencies
+### Installer les dépendances
 
 ```bash
 npm install
 ```
 
-### Step 3: Configure the environment
+### Configuration de la base de données
 
-Create a `.env` file using `.env.example` as a reference.
+- Démarrer le serveur MySQL.
+- Importer le fichier `DB.sql` situé dans le dossier principal.
+- Configurer les paramètres de connexion MySQL dans le fichier `.env`.
 
-Configure the MySQL connection and the required environment variables.
-
-Do not share or commit your `.env` file.
-
-### Step 4: Configure the database
-
-- Start the MySQL server.
-- Create the project database.
-- Import the `DB.sql` file located in the root directory.
-- Make sure the database configuration matches the `.env` file.
-
-### Step 5: Run the application
-
-Development mode:
+### Lancer le serveur
 
 ```bash
 npm run start:dev
 ```
 
-## 7. API Testing
+## 7. Tests avec Postman
 
-The REST API endpoints were tested using Postman.
+Les tests suivants ont été réalisés :
 
-The tests cover:
-
-- Authentication and JWT validation.
-- Role-based authorization.
-- Device management.
-- Spare part management.
-- Intervention creation.
-- Automatic technician assignment.
-- Spare part stock management.
-- Insufficient stock handling.
-- Device status updates.
-- Transaction rollback.
-
-### Intervention Test Results
-
-| Test | Expected Result | Status |
-|---|---|---|
-| TECH creates an intervention | Successful creation | PASS |
-| ADMIN attempts to create an intervention | 403 Forbidden | PASS |
-| TECH requests more spare parts than available | 400 Bad Request | PASS |
-| Stock after successful intervention | Decreased from 10 to 9 | PASS |
-| Stock after failed intervention | Remains 9 | PASS |
-| Device status after intervention | REPAIRING | PASS |
-
-### Postman Screenshots
-
-Screenshots of the API tests and their responses are available in:
-
-[`postmantest_capture/`](./postmantest_capture/)
-
-## 8. Project Team
-
-| Name | Email |
+| Test | Résultat |
 |---|---|
-| Yahya Basti | yahyabasti65@gmail.com |
-| Chayma Hosni | chayma.hosni009@gmail.com |
+| Création d'une intervention par TECH | Succès |
+| Tentative de création d'une intervention par ADMIN | 403 Forbidden |
+| Création d'une intervention avec stock insuffisant | 400 Bad Request |
+| Diminution du stock après intervention | De 10 à 9 |
+| Vérification du stock après échec | Stock inchangé à 9 |
+| Vérification du statut de l'appareil | REPAIRING |
 
-## 9. License
+Les captures des tests sont disponibles dans le dossier `postmantest_capture`.
 
-This project was developed as part of an academic mini-project (DS2).
+## 8. Membres du projet
+
+- Yahya Basti – yahyabasti65@gmail.com
+- Chayma Hosni – chayma.hosni009@gmail.com
+
+## 9. Dépôt GitHub
+
+https://github.com/yahyabasti/ds2
